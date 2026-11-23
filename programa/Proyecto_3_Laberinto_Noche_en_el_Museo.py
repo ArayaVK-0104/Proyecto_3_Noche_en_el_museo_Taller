@@ -33,3 +33,17 @@ class Laberinto:
                     fila= fila + [char]
                 self.matriz= self.matriz + [fila]
 
+    #E: Recibe la fila y columna que queremos consultar
+    #S: Retorna el símbolo de la casilla que consultemos, si es inválida no retorna nada
+    #R: La casilla consultada debe de existir dentro de los limites de la matriz y sus coordenadas ser números enteros
+    def obtener_casilla(self, fila, columna):
+        if isinstance(fila, int) and isinstance(columna, int):
+            if fila >= 0 and fila < len(self.matriz):
+                if columna >= 0 and columna < len(self.matriz[fila]):
+                    return self.matriz[fila][columna]
+                else:
+                    return None
+            else:
+                return None
+        else:
+            return None 
