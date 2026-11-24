@@ -35,12 +35,18 @@ class Laberinto:
 
     #E: Va a recibir la matriz que estamos procesando
     #S: Aplica varias validaciones para comprobar un juego correcto
-    #R: La matriz no puede estar vacia, debe de ser rectangular, sus bordes deben de ser #, 
+    #R: La matriz no puede estar vacia, debe de ser rectangular, sus bordes deben de ser #, debe de contener solo símbolos validos, tener al menos 1 pieza, tener 1 jugador y 1 salida
+    #IMPORTANTE: Preguntar al profe Jeanca por la contradicción entre el escudo y la puerta de la llave 5 (Ambas tienen el símbolo "E")
     def validar_matriz(self):
         jugador_encontrado= 0
+        salida_encontrada= 0
+        simbolos_validos= "#.JS*123456789ABCDEFGHIT<>^vOX"
         if self.matriz == [] or self.matriz[0] == []:
             return "ERROR: Esta matriz esta vacía."
+        if self.total_piezas < 1:
+            return "ERROR: Debe de haber al menos 1 pieza en la matriz."
         else:
+            #Validar que la matriz se cuadrada, y que sus bordes izquierdo y derecho esten cerrados por "#".
             for i in range(len(self.matriz)):
                 if len(self.matriz[i]) != len(self.matriz[0]):
                     return "ERROR: La matriz que ingreso no es rectangular."
@@ -48,11 +54,25 @@ class Laberinto:
                     return "ERROR: El borde izquierdo de la matriz no esta cerrado."
                 if self.matriz[i][-1] != "#":
                     return "ERROR: El borde derecho de la matriz no esta cerrado."
+            #Validar que el borde inferior y superior de la matriz esten cerrador por "#".
             for j in range(len(self.matriz[0])):
                 if self.matriz[0][j] != "#":
                     return "ERROR: El borde superior de la matriz no esta cerrado"
                 if self.matriz[-1][j] != "#":
                     return "ERROR: El borde inferior de la matriz no esta cerrado"
+            #Validar que la matriz solo se conforme por símbolos validos, que exista un solo jugador y una sola salida.
+            for fila in range(len(self.matriz)):
+                for columna in range(len(self.matriz[fila])):
+                    if self.matriz[fila][columna] not in simbolos_validos:
+                        return "ERROR: Su matriz contiene símbolos no permitidos."
+                    if self.matriz[fila][columna] == "J":
+                        jugador_encontrado = jugador_encontrado + 1
+                    elif self.matriz[fila][columna] == "S":
+                        salida_encontrada = salida_encontrada + 1
+            if jugador_encontrado != 1:
+                return "ERROR: Debe de haber exactamente 1 jugador en la matriz."
+            if salida_encontrada != 1:
+                return "ERROR: Debe de haber exactamente 1 salida en la matriz."
                                                    
 
     #E: Recibe la fila y columna que queremos consultar
