@@ -17,21 +17,32 @@ class Laberinto:
 
     #E: Analiza la información en el parámetro archivo
     #S: Actualiza los valores de los atributos del objeto Laberinto según el archivo cargado
-    #R: Solo analiza un archivo a la vez
+    #R: Solo analiza un archivo a la vez, se valida que el archivo exista
     def cargar_nivel(self):
-        with open(self.archivo, "r") as archivo:
-            linea= archivo.readline()
-            datos_nivel= linea.strip().split(";")
-            self.nombre_nivel= datos_nivel[0]
-            self.limite_movimientos= int(datos_nivel[1])
-            for linea in archivo:
-                linea= linea.strip()
-                fila= []
-                for char in linea : 
-                    if char == "*":
-                        self.total_piezas= self.total_piezas + 1
-                    fila= fila + [char]
-                self.matriz= self.matriz + [fila]
+        self.matriz= []
+        self.total_piezas= 0
+        try: 
+            with open(self.archivo, "r") as archivo:
+                linea= archivo.readline()
+                datos_nivel= linea.strip().split(";")
+                if len(datos_nivel) != 2: 
+                    return "ERROR: El encabezado del nivel es incorrecto. Formato(Nombre;cant_movimientos)"
+                else:    
+                    self.nombre_nivel= datos_nivel[0]
+                    self.limite_movimientos= int(datos_nivel[1])
+                    for linea in archivo:
+                        linea= linea.strip()
+                        fila= []
+                        for char in linea : 
+                            if char == "*":
+                                self.total_piezas= self.total_piezas + 1
+                            fila= fila + [char]
+                        self.matriz= self.matriz + [fila]
+            return self.validar_matriz()
+        except FileNotFoundError:
+            return "ERROR: El archivo de nivel que intento abrir no existe."
+        except ValueError:
+            return "ERROR: El dato que ingreso como límite de movimientos no es un número."
 
     #E: Va a recibir la matriz que estamos procesando
     #S: Aplica varias validaciones para comprobar un juego correcto
@@ -93,6 +104,17 @@ class Laberinto:
                 return "ERROR: Debe de haber exactamente 1 jugador en la matriz."
             if salida_encontrada != 1:
                 return "ERROR: Debe de haber exactamente 1 salida en la matriz."                                  
+            #Validar que exista la llave para su vitrina correspondiente
+            for i in range(len(numeros)):
+                if letras[i] in vitrinas_encontradas and numeros[i] not in llaves_encontradas:
+                    return "ERROR: Hay una vitrina que no tiene su llave correspondinte"
+            #Validar que la cantidad límite de movimientos sea un número entero
+            if not isinstance(self.limite_movimientos, int):
+                return "ERROR: El límite de movimientos debe de ser un número entero mayor a 0"
+            if self.limite_movimientos <= 0:
+                return "ERROR: El límite de movimientos debe de ser mayor a 0"
+        #Si la matriz cumple con todo, es válida
+        return True
 
     #E: Recibe la fila y columna que queremos consultar
     #S: Retorna el símbolo de la casilla que consultemos, si es inválida no retorna nada
