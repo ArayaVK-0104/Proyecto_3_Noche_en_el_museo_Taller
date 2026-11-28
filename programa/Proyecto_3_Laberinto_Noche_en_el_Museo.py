@@ -130,3 +130,15 @@ class Laberinto:
                 return None
         else:
             return None 
+
+#CLASE JUGADOR: Se encargara de mantener su posición, inventario, escudos y movimientos restantes guardados para la partida.
+class Jugador:
+    #Método constructor
+    #E: Recibe su posición en la matriz y cuantos movimientos permite el nivel 
+    #S: Mantiene los atributos del jugador a través de la partida 
+    #R: ---------------------
+    def __init__(self, posicion, limite_movimientos):
+        self.posicion= posicion
+        self.movimientos_restantes= limite_movimientos
+        self.inventario= []
+        self.escudos= 0
