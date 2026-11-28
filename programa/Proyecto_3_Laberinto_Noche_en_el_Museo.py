@@ -36,19 +36,20 @@ class Laberinto:
     #E: Va a recibir la matriz que estamos procesando
     #S: Aplica varias validaciones para comprobar un juego correcto
     #R: (Las restricciones estan en cada bloque, se hizo muy larga la lista)
-    #IMPORTANTE: Preguntar al profe Jeanca por la contradicción entre el escudo y la puerta de la llave 5 (Ambas tienen el símbolo "E")
     def validar_matriz(self):
         jugador_encontrado= 0
         salida_encontrada= 0
         llaves_encontradas= []
-        vitrinas_encontrada= []
-        simbolos_validos= "#.JS*123456789ABCDEFGHIT<>^vOX"
+        vitrinas_encontradas= []
+        simbolos_validos= "#.JS*12346789ABCDEFGHIT<>^vOX"
+        numeros= "12346789"
+        letras= "ABCDFGHI"
         if self.matriz == [] or self.matriz[0] == []:
             return "ERROR: Esta matriz esta vacía."
         if self.total_piezas < 1:
             return "ERROR: Debe de haber al menos 1 pieza en la matriz."
         else:
-            #Validar que la matriz se cuadrada, y que sus bordes izquierdo y derecho esten cerrados por "#".
+            #Validar que la matriz se rectangular, y que sus bordes izquierdo y derecho esten cerrados por "#".
             for i in range(len(self.matriz)):
                 if len(self.matriz[i]) != len(self.matriz[0]):
                     return "ERROR: La matriz que ingreso no es rectangular."
@@ -69,30 +70,29 @@ class Laberinto:
                 for columna in range(len(self.matriz[fila])):
                     if self.matriz[fila][columna] not in simbolos_validos:
                         return "ERROR: Su matriz contiene símbolos no permitidos."
-                    if self.matriz[fila][columna] == "J":
+                    #Validar que solo exista una copia de cada llave. 
+                    if self.matriz[fila][columna] in "12346789":
+                        if self.matriz[fila][columna] in llaves_encontradas:
+                            return "ERROR: Se encontro una llave repetida en la matriz"
+                        else:
+                            llaves_encontradas= llaves_encontradas + [self.matriz[fila][columna]]
+                    #Validar que solo exista una copia de cada vitrina.
+                    elif self.matriz[fila][columna] in "ABCDFGHI":
+                        if self.matriz[fila][columna] in vitrinas_encontradas:
+                            return "ERROR: Se encontro una vitrina repetida en la matriz"
+                        else:
+                            vitrinas_encontradas= vitrinas_encontradas + [self.matriz[fila][columna]]         
+                    #Valide que solo exista un jugador en la matriz
+                    elif self.matriz[fila][columna] == "J":
                         jugador_encontrado = jugador_encontrado + 1
+                    #Valide que solo exista una salida en la matriz 
                     elif self.matriz[fila][columna] == "S":
                         salida_encontrada = salida_encontrada + 1
-            
             # Validar que exista un solo jugador y una sola salida.
             if jugador_encontrado != 1:
                 return "ERROR: Debe de haber exactamente 1 jugador en la matriz."
             if salida_encontrada != 1:
-                return "ERROR: Debe de haber exactamente 1 salida en la matriz."
-            
-            #Validar que solo exista una copia de cada llave. 
-            if self.matriz[fila][columna] in "123456789":
-                if self.matriz[fila][columna] in llaves_encontradas:
-                    return "ERROR: Se encontro una llave repetida en la matriz"
-                else:
-                    llaves_encontradas= llaves_encontradas + [self.matriz[fila][columna]]
-
-            #Validar que solo exista una copia de cada vitrina.
-            if self.matriz[fila][columna] in "ABCDEFGHI":
-                if self.matriz[fila][columna] in vitrinas_encontrada:
-                    return "ERROR: Se encontro una vitrina repetida en la matriz"
-                else:
-                    vitrinas_encontrada= vitrinas_encontrada + [self.matriz[fila][columna]]                                   
+                return "ERROR: Debe de haber exactamente 1 salida en la matriz."                                  
 
     #E: Recibe la fila y columna que queremos consultar
     #S: Retorna el símbolo de la casilla que consultemos, si es inválida no retorna nada
