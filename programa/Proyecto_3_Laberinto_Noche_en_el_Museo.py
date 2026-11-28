@@ -16,8 +16,8 @@ class Laberinto:
         self.total_piezas= 0
 
     #E: Analiza la información en el parámetro archivo
-    #S: Actualiza los valores de los atributos del objeto Laberinto según el archivo cargado
-    #R: Solo analiza un archivo a la vez, se valida que el archivo exista
+    #S: Si la matriz cumple con todas las validaciones, retorna True para indicar que es jugable.
+    #R: Solo analiza un archivo a la vez, se valida que el archivo exista, y que no se ingresen datos incorrecto o falten datos del nivel 
     def cargar_nivel(self):
         self.matriz= []
         self.total_piezas= 0
