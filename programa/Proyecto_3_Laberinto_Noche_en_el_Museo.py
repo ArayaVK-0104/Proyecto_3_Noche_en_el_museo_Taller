@@ -138,7 +138,37 @@ class Jugador:
     #S: Mantiene los atributos del jugador a través de la partida 
     #R: ---------------------
     def __init__(self, posicion, limite_movimientos):
-        self.posicion= posicion
+        self.posicion_inicial= posicion + []
+        self.posicion= posicion + []
         self.movimientos_restantes= limite_movimientos
         self.inventario= []
         self.escudos= 0
+
+    #E: Se llama desde la partida cuando el jugador se intenta mover
+    #S: Si el movimiento fue válido, se llama esta función y nos guardamos la nueva posición
+    #R: -----------
+    def movimiento_jugador(self, posicion):
+        self.posicion= posicion + []
+
+    #E: Se llama al método desde la partida
+    #S: Si tiene escudos, da True y te devuelve a la posición incial, si no retorna False y pierdes
+    #R: ----------------
+    def usar_escudo(self):
+        if self.escudos > 0:
+            self.escudos= self.escudos - 1
+            self.posicion= self.posicion_inicial + []
+            return True
+        else:
+            return False
+
+    #E: Se llama si el jugador pasa por encima de un escudo
+    #S: Le agrega ese escudo a su contador de escudos 
+    #R: --------------
+    def recoger_escudos(self):
+        self.escudos= self.escudos + 1
+
+    #E: El jugador pasa sobre una llave en la partida
+    #S: Le agregamos su llave al inventario 
+    #R: -------------
+    def recoger_llave(self, llave):
+        self.inventario= self.inventario + [llave]
