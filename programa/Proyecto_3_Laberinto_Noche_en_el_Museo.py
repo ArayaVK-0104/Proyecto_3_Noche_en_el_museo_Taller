@@ -1,3 +1,8 @@
+import tkinter as tk
+from tkinter import messagebox, simpledialog
+
+
+
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
 #Kristian Araya Valverde
 # ---------------------
@@ -209,3 +214,56 @@ class Jugador:
     #R: ------------
     def recolectar_pieza(self):
         self.piezas_recolectadas= self.piezas_recolectadas + 1
+
+
+
+#PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
+#Said Bolívar Díaz
+# ---------------------
+
+class Interfaz:
+    #E:
+    #S:
+    #R:
+    def __init__(self):
+        self.ventana = tk.Tk()
+        self.titulo = self.ventana.title("Laberinto")
+        self.tamaño = self.ventana.geometry("600x500")
+        self.nom_jugador = tk.simpledialog.askstring("Nombre", "Digite el nombre del jugador:      ")
+
+        self.ventana_inicio()
+
+        self.ventana.mainloop()
+
+
+    #E:
+    #S:
+    #R:
+    def ventana_inicio(self):
+        titu_lo = tk.Label(self.ventana, text="Noche en el Museo", font=("Arial", 20))
+        titu_lo.pack(pady=10)
+
+        boton_S_nivel = tk.Button(self.ventana, text="Seleccionar Nivel", width=22, command=lambda: ventana_niveles())
+        boton_S_nivel.pack(pady=20)
+
+        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22)
+        boton_M_Marcas.pack(pady=10)
+
+        boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: destruir_ventana())
+        boton_salir.pack(pady=20)
+                              
+    #E:
+    #S:
+    #R:
+    def ventana_niveles(self):
+        pass
+
+    #E:
+    #S:
+    #R:
+    def destruir_ventana(self):
+        self.ventana.destroy()
+        
+
+
+Interfaz()
