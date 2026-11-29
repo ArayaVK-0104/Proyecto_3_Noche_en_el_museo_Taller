@@ -143,6 +143,7 @@ class Jugador:
         self.movimientos_restantes= limite_movimientos
         self.inventario= []
         self.escudos= 0
+        self.piezas_recolectadas= 0
 
     #E: Se llama desde la partida cuando el jugador se intenta mover
     #S: Si el movimiento fue válido, se llama esta función y nos guardamos la nueva posición
@@ -172,3 +173,39 @@ class Jugador:
     #R: -------------
     def recoger_llave(self, llave):
         self.inventario= self.inventario + [llave]
+
+    #E: Recibe la llave que se debería de usar según la vitrina que queremos abrir 
+    #S: Si la tenemos se abre la vitrina y se gasta, si no, no podemos abrir la vitrina
+    #R: --------------
+    def utilizar_llave(self, llave):
+        nuevo_inventario= []
+        if llave in self.inventario:
+            for elemento in self.inventario:
+                if elemento != llave:
+                    nuevo_inventario= nuevo_inventario + [elemento]
+            self.inventario= nuevo_inventario
+            return True
+        else:
+            return False 
+
+    #E: Cuando en la partida el jugador se mueve, se llama este método
+    #S: Si todavia hay movimientos restantes, se resta un movimiento 
+    #R: ----------------
+    def descontar_movimientos(self):
+        if self.movimientos_restantes > 0:
+            self.movimientos_restantes= self.movimientos_restantes - 1
+            return True
+        else:
+            return False 
+
+    #E: El jugador recoge un reloj en la partida
+    #S: Le suma 10 movimientos más a su contador 
+    #R: ---------------
+    def recuperar_movimientos(self):
+        self.movimientos_restantes= self.movimientos_restantes + 10
+
+    #E: El jugador recolecta una pieza en la partida
+    #S: Se le agrega a su contador de piezas recuperadas
+    #R: ------------
+    def recolectar_pieza(self):
+        self.piezas_recolectadas= self.piezas_recolectadas + 1
