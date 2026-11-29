@@ -1,0 +1,269 @@
+import tkinter as tk
+from tkinter import messagebox, simpledialog
+
+
+
+#PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
+#Kristian Araya Valverde
+# ---------------------
+
+#CLASE LABERINTO: Se responsabiliza de guardar, cargar y validar las matrices desde sus archivos.
+class Laberinto: 
+    #Método Constructor
+    #E: Recibe un archivo
+    #S: Inicializa los valores en su forma base 
+    #R: --------------
+    def __init__(self, archivo):
+        self.archivo= archivo
+        self.matriz= []
+        self.nombre_nivel= ""
+        self.limite_movimientos= 0
+        self.total_piezas= 0
+
+    #E: Analiza la información en el parámetro archivo
+    #S: Si la matriz cumple con todas las validaciones, retorna True para indicar que es jugable.
+    #R: Solo analiza un archivo a la vez, se valida que el archivo exista, y que no se ingresen datos incorrecto o falten datos del nivel 
+    def cargar_nivel(self):
+        self.matriz= []
+        self.total_piezas= 0
+        try: 
+            with open(self.archivo, "r") as archivo:
+                linea= archivo.readline()
+                datos_nivel= linea.strip().split(";")
+                if len(datos_nivel) != 2: 
+                    return "ERROR: El encabezado del nivel es incorrecto. Formato(Nombre;cant_movimientos)"
+                else:    
+                    self.nombre_nivel= datos_nivel[0]
+                    self.limite_movimientos= int(datos_nivel[1])
+                    for linea in archivo:
+                        linea= linea.strip()
+                        fila= []
+                        for char in linea : 
+                            if char == "*":
+                                self.total_piezas= self.total_piezas + 1
+                            fila= fila + [char]
+                        self.matriz= self.matriz + [fila]
+            return self.validar_matriz()
+        except FileNotFoundError:
+            return "ERROR: El archivo de nivel que intento abrir no existe."
+        except ValueError:
+            return "ERROR: El dato que ingreso como límite de movimientos no es un número."
+
+    #E: Va a recibir la matriz que estamos procesando
+    #S: Aplica varias validaciones para comprobar un juego correcto
+    #R: (Las restricciones estan en cada bloque, se hizo muy larga la lista)
+    def validar_matriz(self):
+        jugador_encontrado= 0
+        salida_encontrada= 0
+        llaves_encontradas= []
+        vitrinas_encontradas= []
+        simbolos_validos= "#.JS*12346789ABCDEFGHIT<>^vOX"
+        numeros= "12346789"
+        letras= "ABCDFGHI"
+        if self.matriz == [] or self.matriz[0] == []:
+            return "ERROR: Esta matriz esta vacía."
+        if self.total_piezas < 1:
+            return "ERROR: Debe de haber al menos 1 pieza en la matriz."
+        else:
+            #Validar que la matriz se rectangular, y que sus bordes izquierdo y derecho esten cerrados por "#".
+            for i in range(len(self.matriz)):
+                if len(self.matriz[i]) != len(self.matriz[0]):
+                    return "ERROR: La matriz que ingreso no es rectangular."
+                if self.matriz[i][0] != "#":
+                    return "ERROR: El borde izquierdo de la matriz no esta cerrado."
+                if self.matriz[i][-1] != "#":
+                    return "ERROR: El borde derecho de la matriz no esta cerrado."
+            
+            #Validar que el borde inferior y superior de la matriz esten cerrador por "#".
+            for j in range(len(self.matriz[0])):
+                if self.matriz[0][j] != "#":
+                    return "ERROR: El borde superior de la matriz no esta cerrado"
+                if self.matriz[-1][j] != "#":
+                    return "ERROR: El borde inferior de la matriz no esta cerrado"
+            
+            #Validar que la matriz solo se conforme por símbolos validos.
+            for fila in range(len(self.matriz)):
+                for columna in range(len(self.matriz[fila])):
+                    if self.matriz[fila][columna] not in simbolos_validos:
+                        return "ERROR: Su matriz contiene símbolos no permitidos."
+                    #Validar que solo exista una copia de cada llave. 
+                    if self.matriz[fila][columna] in "12346789":
+                        if self.matriz[fila][columna] in llaves_encontradas:
+                            return "ERROR: Se encontro una llave repetida en la matriz"
+                        else:
+                            llaves_encontradas= llaves_encontradas + [self.matriz[fila][columna]]
+                    #Validar que solo exista una copia de cada vitrina.
+                    elif self.matriz[fila][columna] in "ABCDFGHI":
+                        if self.matriz[fila][columna] in vitrinas_encontradas:
+                            return "ERROR: Se encontro una vitrina repetida en la matriz"
+                        else:
+                            vitrinas_encontradas= vitrinas_encontradas + [self.matriz[fila][columna]]         
+                    #Valide que solo exista un jugador en la matriz
+                    elif self.matriz[fila][columna] == "J":
+                        jugador_encontrado = jugador_encontrado + 1
+                    #Valide que solo exista una salida en la matriz 
+                    elif self.matriz[fila][columna] == "S":
+                        salida_encontrada = salida_encontrada + 1
+            # Validar que exista un solo jugador y una sola salida.
+            if jugador_encontrado != 1:
+                return "ERROR: Debe de haber exactamente 1 jugador en la matriz."
+            if salida_encontrada != 1:
+                return "ERROR: Debe de haber exactamente 1 salida en la matriz."                                  
+            #Validar que exista la llave para su vitrina correspondiente
+            for i in range(len(numeros)):
+                if letras[i] in vitrinas_encontradas and numeros[i] not in llaves_encontradas:
+                    return "ERROR: Hay una vitrina que no tiene su llave correspondinte"
+            #Validar que la cantidad límite de movimientos sea un número entero
+            if not isinstance(self.limite_movimientos, int):
+                return "ERROR: El límite de movimientos debe de ser un número entero mayor a 0"
+            if self.limite_movimientos <= 0:
+                return "ERROR: El límite de movimientos debe de ser mayor a 0"
+        #Si la matriz cumple con todo, es válida
+        return True
+
+    #E: Recibe la fila y columna que queremos consultar
+    #S: Retorna el símbolo de la casilla que consultemos, si es inválida no retorna nada
+    #R: La casilla consultada debe de existir dentro de los limites de la matriz y sus coordenadas ser números enteros
+    def obtener_casilla(self, fila, columna):
+        if isinstance(fila, int) and isinstance(columna, int):
+            if fila >= 0 and fila < len(self.matriz):
+                if columna >= 0 and columna < len(self.matriz[fila]):
+                    return self.matriz[fila][columna]
+                else:
+                    return None
+            else:
+                return None
+        else:
+            return None 
+
+#CLASE JUGADOR: Se encargara de mantener su posición, inventario, escudos y movimientos restantes guardados para la partida.
+class Jugador:
+    #Método constructor
+    #E: Recibe su posición en la matriz y cuantos movimientos permite el nivel 
+    #S: Mantiene los atributos del jugador a través de la partida 
+    #R: ---------------------
+    def __init__(self, posicion, limite_movimientos):
+        self.posicion_inicial= posicion + []
+        self.posicion= posicion + []
+        self.movimientos_restantes= limite_movimientos
+        self.inventario= []
+        self.escudos= 0
+        self.piezas_recolectadas= 0
+
+    #E: Se llama desde la partida cuando el jugador se intenta mover
+    #S: Si el movimiento fue válido, se llama esta función y nos guardamos la nueva posición
+    #R: -----------
+    def movimiento_jugador(self, posicion):
+        self.posicion= posicion + []
+
+    #E: Se llama al método desde la partida
+    #S: Si tiene escudos, da True y te devuelve a la posición incial, si no retorna False y pierdes
+    #R: ----------------
+    def usar_escudo(self):
+        if self.escudos > 0:
+            self.escudos= self.escudos - 1
+            self.posicion= self.posicion_inicial + []
+            return True
+        else:
+            return False
+
+    #E: Se llama si el jugador pasa por encima de un escudo
+    #S: Le agrega ese escudo a su contador de escudos 
+    #R: --------------
+    def recoger_escudos(self):
+        self.escudos= self.escudos + 1
+
+    #E: El jugador pasa sobre una llave en la partida
+    #S: Le agregamos su llave al inventario 
+    #R: -------------
+    def recoger_llave(self, llave):
+        self.inventario= self.inventario + [llave]
+
+    #E: Recibe la llave que se debería de usar según la vitrina que queremos abrir 
+    #S: Si la tenemos se abre la vitrina y se gasta, si no, no podemos abrir la vitrina
+    #R: --------------
+    def utilizar_llave(self, llave):
+        nuevo_inventario= []
+        if llave in self.inventario:
+            for elemento in self.inventario:
+                if elemento != llave:
+                    nuevo_inventario= nuevo_inventario + [elemento]
+            self.inventario= nuevo_inventario
+            return True
+        else:
+            return False 
+
+    #E: Cuando en la partida el jugador se mueve, se llama este método
+    #S: Si todavia hay movimientos restantes, se resta un movimiento 
+    #R: ----------------
+    def descontar_movimientos(self):
+        if self.movimientos_restantes > 0:
+            self.movimientos_restantes= self.movimientos_restantes - 1
+            return True
+        else:
+            return False 
+
+    #E: El jugador recoge un reloj en la partida
+    #S: Le suma 10 movimientos más a su contador 
+    #R: ---------------
+    def recuperar_movimientos(self):
+        self.movimientos_restantes= self.movimientos_restantes + 10
+
+    #E: El jugador recolecta una pieza en la partida
+    #S: Se le agrega a su contador de piezas recuperadas
+    #R: ------------
+    def recolectar_pieza(self):
+        self.piezas_recolectadas= self.piezas_recolectadas + 1
+
+
+
+#PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
+#Said Bolívar Díaz
+# ---------------------
+
+class Interfaz:
+    #E:
+    #S:
+    #R:
+    def __init__(self):
+        self.ventana = tk.Tk()
+        self.titulo = self.ventana.title("Laberinto")
+        self.tamaño = self.ventana.geometry("600x500")
+        self.nom_jugador = tk.simpledialog.askstring("Nombre", "Digite el nombre del jugador:      ")
+
+        self.ventana_inicio()
+
+        self.ventana.mainloop()
+
+
+    #E:
+    #S:
+    #R:
+    def ventana_inicio(self):
+        titu_lo = tk.Label(self.ventana, text="Noche en el Museo", font=("Arial", 20))
+        titu_lo.pack(pady=10)
+
+        boton_S_nivel = tk.Button(self.ventana, text="Seleccionar Nivel", width=22, command=lambda: ventana_niveles())
+        boton_S_nivel.pack(pady=20)
+
+        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22)
+        boton_M_Marcas.pack(pady=10)
+
+        boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: destruir_ventana())
+        boton_salir.pack(pady=20)
+                              
+    #E:
+    #S:
+    #R:
+    def ventana_niveles(self):
+        pass
+
+    #E:
+    #S:
+    #R:
+    def destruir_ventana(self):
+        self.ventana.destroy()
+        
+
+
+Interfaz()
