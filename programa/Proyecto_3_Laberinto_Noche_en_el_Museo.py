@@ -222,9 +222,9 @@ class Jugador:
 # ---------------------
 
 class Interfaz:
-    #E:
-    #S:
-    #R:
+    #E:ventana, titulo, tamaño de la interfaz
+    #S:Una ventana con el contenido de la ventana inicial
+    #R:ninguno 
     def __init__(self):
         self.ventana = tk.Tk()
         self.titulo = self.ventana.title("Laberinto")
@@ -236,31 +236,82 @@ class Interfaz:
         self.ventana.mainloop()
 
 
-    #E:
-    #S:
-    #R:
+    #E:none 
+    #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la funcion llamada 
+    #R:ninguna
     def ventana_inicio(self):
-        titu_lo = tk.Label(self.ventana, text="Noche en el Museo", font=("Arial", 20))
+
+        for contenido_actual in self.ventana.winfo_children():
+            contenido_actual.destroy()
+            
+        titu_lo = tk.Label(self.ventana, text="NOCHE EN EL MUSEO", font=("Arial", 20))
         titu_lo.pack(pady=10)
 
-        boton_S_nivel = tk.Button(self.ventana, text="Seleccionar Nivel", width=22, command=lambda: ventana_niveles())
+        boton_S_nivel = tk.Button(self.ventana, text="Seleccionar Nivel", width=22, command=lambda: self.ventana_niveles())
         boton_S_nivel.pack(pady=20)
 
-        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22)
+        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22, command=lambda: self.ventana_niveles())
         boton_M_Marcas.pack(pady=10)
 
-        boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: destruir_ventana())
+        boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: self.destruir_ventana())
         boton_salir.pack(pady=20)
                               
-    #E:
-    #S:
-    #R:
+    #E:none 
+    #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la funcion llamada 
+    #R:ninguna
+
     def ventana_niveles(self):
+
+        for contenido_actual in self.ventana.winfo_children():
+            contenido_actual.destroy()
+            
+        titu_lo= tk.Label(self.ventana, text="SELECCIONAR NIVEL", font=("Arial", 20))
+        titu_lo.pack(pady=10)
+
+        #botones de la fila 1
+        fila1= tk.Frame(self.ventana)
+        fila1.pack(pady=10)
+
+        boton_nivel1 = tk.Button(fila1, text="Nivel 1", width=14)
+        boton_nivel1.pack(side="left", padx=5)
+
+        boton_nivel2 = tk.Button(fila1, text="Nivel 2", width=14)
+        boton_nivel2.pack(side="left", padx=5)
+
+        boton_nivel3 = tk.Button(fila1, text="Nivel 3", width=14)
+        boton_nivel3.pack(side="left", padx=5)
+
+        boton_nivel4 = tk.Button(fila1, text="Nivel 4", width=14)
+        boton_nivel4.pack(side="left", padx=5)
+
+        boton_nivel5 = tk.Button(fila1, text="Nivel 5", width=14)
+        boton_nivel5.pack(side="left", padx=5)
+
+        #botones de la fila 2
+        fila2= tk.Frame(self.ventana)
+        fila2.pack(pady=10)
+        
+        boton_jugar = tk.Button(fila2, text="Jugar nueva partida", width=24)
+        boton_jugar.pack(side="left", padx=5)
+
+        boton_continuar = tk.Button(fila2, text="Continuar partida anterior", width=24)
+        boton_continuar.pack(side="left", padx=5)
+        
+        #boton que solo se coloca debajo de todos los demas 
+        boton_regresar = tk.Button(self.ventana, text="Regresar", width=14, command=lambda: self.ventana_inicio())
+        boton_regresar.pack(pady=30)
+
+    #E:none
+    #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la ventana de juegos 
+    #R:ninguna
+    def ventana_juego(self):
         pass
 
-    #E:
-    #S:
-    #R:
+        
+
+    #E:la ventana 
+    #S:la ventana actual destruida 
+    #R:ninguna
     def destruir_ventana(self):
         self.ventana.destroy()
         
