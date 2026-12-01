@@ -215,6 +215,63 @@ class Jugador:
     def recolectar_pieza(self):
         self.piezas_recolectadas= self.piezas_recolectadas + 1
 
+#CLASE PERSISTENCIA: Se encarga de guardar los datos del programa entre partidas y reinicios de este mismo.
+class Persistencia:
+    #Método Constructor 
+    #E:
+    #S:
+    #R: 
+    def __init__(self):
+        self.archivo_progreso= "progreso.txt"
+        self.archivo_marcas= "marcas.txt"
+
+    #E: Recibe el nombre del jugador del cual se va a revisar el progreso.
+    #S: Retorna el último nivel que ganaron, si no han ganado ninguno retorna 0, si el archivo no existe, retorne un 0.
+    #R: ------------------
+    def leer_progreso(self, nombre):
+        try:
+            with open(self.archivo_progreso, "r")as archivo:
+                for linea in archivo:
+                    datos_jugador= linea.strip().split(";")
+                    if datos_jugador[0] == nombre:
+                        return int(datos_jugador[1])
+                return 0
+        except FileNotFoundError:
+            return 0
+
+    #E: Recibe el nombre de los jugadores y que nivel ganaron 
+    #S: Se guarda su progreso en el .txt con el nivel que acaban de pasar.
+    #R: ---------------
+    def guardar_progreso(self, nombre, nivel):
+        registros= []
+        try:
+            #Guardamos lo antiguo para que el uso de "w" no borre todo
+            with open(self.archivo_progreso, "r")as archivo:
+                for linea in archivo:
+                    registros= registros + [linea]
+        except FileNotFoundError:
+            #Si el archivo no existe "w" lo crea, asi que podemos simplemente seguir ejecutando la instrucción.
+            pass
+        #Recorremos los registros viejos, agregandolos a la lista que tendra los datos para el nuevo archivo.
+        registros_actualizados= []
+        encontrado= False
+        for datos in registros:
+            datos_jugador= datos.strip().split(";")
+            if datos_jugador[0] == nombre:
+                encontrado= True
+                if nivel > int(datos_jugador[1]):
+                    res = nombre + ";" + str(nivel) + "\n"
+                    registros_actualizados= registros_actualizados + [res]
+                else:
+                    registros_actualizados= registros_actualizados + [datos]
+            else:
+                registros_actualizados= registros_actualizados + [datos]
+        if encontrado == False:
+            registros_actualizados= registros_actualizados + [nombre + ";" + str(nivel) + "\n"]
+        #Se guarda todo lo antiguo, más lo nuevo en el archivo 
+        with open(self.archivo_progreso, "w")as archivo:
+            for registro in registros_actualizados:
+                archivo.write(registro)
 
 
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
