@@ -221,16 +221,33 @@ class Jugador:
 #Said Bolívar Díaz
 # ---------------------
 
+
+#clase donde se realiza el funcionamiento de las clases 
 class Interfaz:
     #E:ventana, titulo, tamaño de la interfaz
     #S:Una ventana con el contenido de la ventana inicial
     #R:ninguno 
     def __init__(self):
+
+        self.boton = Boton(self)
+        self.etiquetas = []
+        self.llaves_jugador = ""
+        self.matriz = []
+        self.posicion_jugador = []
+        self.casilla = []
+        self.caracter = ""
+
+        #ventana
         self.ventana = tk.Tk()
         self.titulo = self.ventana.title("Laberinto")
-        self.tamaño = self.ventana.geometry("600x500")
-        self.nom_jugador = tk.simpledialog.askstring("Nombre", "Digite el nombre del jugador:      ")
+        self.tamaño = self.ventana.geometry("700x600")
 
+        #ventana para preguntar el nombre 
+        self.nom_jugador = tk.simpledialog.askstring("Nombre", "Digite el nombre del jugador:      ")
+        if self.nom_jugador == None or self.nom_jugador == "":
+            self.nom_jugador = "Jugador anónimo"
+
+        #inicio de la ejecucion del programa
         self.ventana_inicio()
 
         self.ventana.mainloop()
@@ -272,26 +289,20 @@ class Interfaz:
         fila1= tk.Frame(self.ventana)
         fila1.pack(pady=10)
 
-        boton_nivel1 = tk.Button(fila1, text="Nivel 1", width=14)
+        boton_nivel1 = tk.Button(fila1, text="Nivel 1", width=14, command=lambda: self.boton.seleccionar_nivel("nivel1.txt"))
         boton_nivel1.pack(side="left", padx=5)
 
-        boton_nivel2 = tk.Button(fila1, text="Nivel 2", width=14)
+        boton_nivel2 = tk.Button(fila1, text="Nivel 2", width=14, command=lambda: self.boton.seleccionar_nivel("nivel2.txt"))
         boton_nivel2.pack(side="left", padx=5)
 
-        boton_nivel3 = tk.Button(fila1, text="Nivel 3", width=14)
+        boton_nivel3 = tk.Button(fila1, text="Nivel 3", width=14, command=lambda: self.boton.seleccionar_nivel("nivel3.txt"))
         boton_nivel3.pack(side="left", padx=5)
-
-        boton_nivel4 = tk.Button(fila1, text="Nivel 4", width=14)
-        boton_nivel4.pack(side="left", padx=5)
-
-        boton_nivel5 = tk.Button(fila1, text="Nivel 5", width=14)
-        boton_nivel5.pack(side="left", padx=5)
 
         #botones de la fila 2
         fila2= tk.Frame(self.ventana)
         fila2.pack(pady=10)
         
-        boton_jugar = tk.Button(fila2, text="Jugar nueva partida", width=24)
+        boton_jugar = tk.Button(fila2, text="Jugar nueva partida", width=24, command=lambda: self.boton.jugar())
         boton_jugar.pack(side="left", padx=5)
 
         boton_continuar = tk.Button(fila2, text="Continuar partida anterior", width=24)
@@ -305,10 +316,111 @@ class Interfaz:
     #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la ventana de juegos 
     #R:ninguna
     def ventana_juego(self):
-        pass
+        for contenido_actual in self.ventana.winfo_children():
+            contenido_actual.destroy()
 
+        #botones de la fila 1
+        fila1 = tk.Frame(self.ventana)
+        fila1.pack(pady=10)
+
+        boton_reinicio = tk.Button(fila1, text="Reiniciar partida", width=14)
+        boton_reinicio.pack(side = "left", padx=10)
+        
+        boton_guardar = tk.Button(fila1, text="Guardar progreso", width=14)
+        boton_guardar.pack(side = "left", padx=10)
+
+        boton_atras = tk.Button(fila1, text="Volver(Menú Principal)", width=18, command=lambda: self.ventana_inicio())
+        boton_atras.pack(side = "left", padx=10)
+
+        #variables informativas en la segunda fila 
+        fila2= tk.Frame(self.ventana)
+        fila2.pack(pady=10)
+
+        etiqueta_movimientos = tk.Label(fila2, text="Movimientos restantes:"+ str(self.laberinto.limite_movimientos))
+        etiqueta_movimientos.pack(side="left", padx=10)
         
 
+        #frame utilizado para mostrar el laberinto 
+        frame_laberinto = tk.Frame(self.ventana)
+        frame_laberinto.pack(pady=10)
+
+        i=0
+        self.matriz = self.laberinto.matriz
+        
+        while i < len(self.matriz):
+            #Crear una fila de etiquetas
+            self.etiquetas += [[]]
+
+            j = 0
+            while j < len(self.matriz[i]):
+
+                #Crear la casilla
+                casilla = tk.Label(frame_laberinto, width=4, height=2, relief="solid")
+
+                #Apariencia dentro de la ventana
+                self.actualizar_apariencia( casilla, self.matriz[i][j])
+
+                #Posicionar la casilla
+                casilla.grid(row=i, column=j)
+
+                #Guardar la etiqueta en la matriz
+                self.etiquetas[i] += [casilla]
+
+                if self.matriz[i][j] == "J":
+                    self.posicion_jugador = [i, j]
+
+                j += 1
+
+            i += 1
+
+
+
+    #E: recibe una etiqueta y el caracter de la matriz
+    #S: cambia la apariencia de la casilla
+    #R: la etiqueta debe existir
+    def actualizar_apariencia(self, casilla, caracter):
+
+        if caracter == "#":
+            casilla.config(text="", bg="gray", fg="black")
+
+        elif caracter == ".":
+            casilla.config(text="", bg="white", fg="black")
+
+        elif caracter == "J":
+            casilla.config(text="J", bg="white", fg="green")
+
+        elif caracter == "*":
+            casilla.config(text="●", bg="white", fg="orange")
+
+        elif caracter == "T":
+            casilla.config(text="⏰", bg="white", fg="blue")
+
+        elif caracter == "E":
+            casilla.config(text="🛡", bg="white", fg="purple")
+
+        elif caracter == ">":
+            casilla.config(text="→", bg="white", fg="red")
+
+        elif caracter == "<":
+            casilla.config(text="←", bg="white", fg="red")
+
+        elif caracter == "^":
+            casilla.config(text="↑", bg="white", fg="red")
+
+        elif caracter == "v":
+            casilla.config(text="↓", bg="white", fg="red")
+
+        elif caracter == "O":
+            casilla.config(text="●", bg="white", fg="red")
+
+        elif caracter == "X":
+            casilla.config(text="X", bg="white", fg="red")
+        else:
+            casilla.config(text=caracter, bg="white", fg="black")
+
+
+
+    
     #E:la ventana 
     #S:la ventana actual destruida 
     #R:ninguna
@@ -317,4 +429,54 @@ class Interfaz:
         
 
 
+
+
+
+
+
+
+
+
+
+#El funcionamiento de los botones ira en esta clase
+class Boton:
+    def __init__(self, interfaz):
+        self.interfaz = interfaz
+        self.laberinto_seleccionado = None
+
+
+    #E:Nombre del archivo
+    #S:el nombre del nivel guardado 
+    #R:ninguna
+    def seleccionar_nivel(self, name_nivel):
+        self.laberinto_seleccionado = Laberinto(name_nivel)
+
+
+    #E: no recibe parámetros
+    #S: carga y valida el nivel seleccionado; abre el juego si es válido
+    #R: debe haberse seleccionado un nivel
+    def jugar(self):
+        if self.laberinto_seleccionado == None:
+            messagebox.showerror("Error", "Seleccione un nivel primero, por favor.")
+
+        if self.laberinto_seleccionado.cargar_nivel():
+            self.interfaz.laberinto = self.laberinto_seleccionado
+            self.interfaz.ventana_juego()
+
+        else:
+            messagebox.showerror("Error", "Error: El nivel no es valido")
+
+        
+
+            
+        
+
+
+
+
+
+
+
+
+        
 Interfaz()
