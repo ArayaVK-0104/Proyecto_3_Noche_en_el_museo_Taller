@@ -273,6 +273,49 @@ class Persistencia:
             for registro in registros_actualizados:
                 archivo.write(registro)
 
+    #E: Recibe el nivel del cuál revisaremos la mejor marca
+    #S: Si la tiene, retorna la cantidad de movimientos que uso y la pareja que lo logro, si no, devuelve None
+    #R: --------------------
+    def mejor_marca(self, nivel):
+        try:
+            with open(self.archivo_marcas, "r")as archivo:
+                for linea in archivo:
+                    marcas= linea.strip().split(";")
+                    if marcas[0] == str(nivel):
+                        return [int(marcas[1])] + [marcas[2]]
+                return None
+        except FileNotFoundError:
+            return None
+
+    #E: Los jugadores logran superar el record anterior 
+    #S: Se agrega el record nuevo y se pone de primero
+    #R: ----------------
+    def guardar_mejor_marca(self, nivel, movimientos_usados, jugador):
+        registros= []
+        try: 
+            with open(self.archivo_marcas, "r")as archivo:
+                for linea in archivo:
+                    registros= registros + [linea]
+        except FileNotFoundError:
+            pass
+        registros_actualizados= []
+        encontrado= False
+        for datos in registros:
+            datos_nivel= datos.strip().split(";")
+            if datos_nivel[0] == str(nivel):
+                encontrado= True
+                if movimientos_usados < int(datos_nivel[1]):
+                    res = str(nivel) + ";" + str(movimientos_usados) + ";" + jugador + "\n"
+                    registros_actualizados= registros_actualizados + [res]
+                else:
+                    registros_actualizados= registros_actualizados + [datos]
+            else:
+                registros_actualizados = registros_actualizados + [datos]
+        if encontrado == False:
+            registros_actualizados = registros_actualizados + [str(nivel) + ";" + str(movimientos_usados) + ";" + jugador + "\n"]
+        with open(self.archivo_marcas, "w")as archivo:
+            for registro in registros_actualizados:
+                archivo.write(registro)
 
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
 #Said Bolívar Díaz
