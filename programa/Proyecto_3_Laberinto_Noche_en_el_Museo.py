@@ -1,6 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox, simpledialog
-
+import random
 
 
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
@@ -317,6 +317,8 @@ class Persistencia:
             for registro in registros_actualizados:
                 archivo.write(registro)
 
+
+
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
 #Said Bolívar Díaz
 # ---------------------
@@ -324,6 +326,7 @@ class Persistencia:
 
 #clase donde se realiza el funcionamiento de las clases 
 class Interfaz:
+    #Nombre : __init__
     #E:ventana, titulo, tamaño de la interfaz
     #S:Una ventana con el contenido de la ventana inicial
     #R:ninguno 
@@ -352,7 +355,7 @@ class Interfaz:
 
         self.ventana.mainloop()
 
-
+    #Nombre : ventana_inicio 
     #E:none 
     #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la funcion llamada 
     #R:ninguna
@@ -372,7 +375,8 @@ class Interfaz:
 
         boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: self.destruir_ventana())
         boton_salir.pack(pady=20)
-                              
+
+    #Nombre : ventana_niveles               
     #E:none 
     #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la funcion llamada 
     #R:ninguna
@@ -412,6 +416,7 @@ class Interfaz:
         boton_regresar = tk.Button(self.ventana, text="Regresar", width=14, command=lambda: self.ventana_inicio())
         boton_regresar.pack(pady=30)
 
+    #Nombre : ventana_juego
     #E:none
     #S:la eliminacion del contenido de la ventana anterior y el nuevo contenido de la ventana de juegos 
     #R:ninguna
@@ -438,6 +443,12 @@ class Interfaz:
 
         etiqueta_movimientos = tk.Label(fila2, text="Movimientos restantes:"+ str(self.laberinto.limite_movimientos))
         etiqueta_movimientos.pack(side="left", padx=10)
+
+        etiqueta_objetos = tk.Label(fila2, text="Objetos restantes: " + str(objetos_restantes))
+        etiqueta_objetos.pack(side = "left", padx=10)
+
+        etiqueta_nombre = tk.Label(fila2, text="Jugador: " + nombre_jugador)
+        etiqueta_nombre.pack(side = "left", padx=10)   
         
 
         #frame utilizado para mostrar el laberinto 
@@ -474,7 +485,7 @@ class Interfaz:
             i += 1
 
 
-
+    #Nombre : actualizar_apariencia
     #E: recibe una etiqueta y el caracter de la matriz
     #S: cambia la apariencia de la casilla
     #R: la etiqueta debe existir
@@ -526,32 +537,29 @@ class Interfaz:
     #R:ninguna
     def destruir_ventana(self):
         self.ventana.destroy()
-        
-
-
-
-
-
-
-
-
+    
 
 
 
 #El funcionamiento de los botones ira en esta clase
 class Boton:
+
+    #Nombre : __init__
+    #E: funciones de la clase interfaz
+    #S: nombre del nivel y la ejecucuion del programa venatana_juego 
+    #R:ninguna
     def __init__(self, interfaz):
         self.interfaz = interfaz
         self.laberinto_seleccionado = None
 
-
+    #Nombre : seleccionar_nivel
     #E:Nombre del archivo
     #S:el nombre del nivel guardado 
     #R:ninguna
     def seleccionar_nivel(self, name_nivel):
         self.laberinto_seleccionado = Laberinto(name_nivel)
 
-
+    #Nombre : jugar
     #E: no recibe parámetros
     #S: carga y valida el nivel seleccionado; abre el juego si es válido
     #R: debe haberse seleccionado un nivel
@@ -569,12 +577,224 @@ class Boton:
         
 
             
-        
+#Clase ladron       
+class Ladron:
+
+    #Nombre : mover
+    #E: la matriz y el jugador
+    #S: mueve al ladron
+    #R: cada clase hija define su movimiento
+
+    def mover(self, matriz, jugador, interfaz):
+        pass
+
+
+class Patrullero(Ladron):
+
+    #Nombre : mover
+    #E: la matriz y el jugador
+    #S: mueve el guardia patrullero
+    #R: la matriz debe estar creada
+
+    def mover(self, matriz, jugador, interfaz):
+
+        i = 0
+        while i < len(matriz):
+            j = 0
+
+            while j < len(matriz[i]):
+
+                if matriz[i][j] in "<^>v":
+
+                    nueva_fila = i
+                    nueva_columna = j
+
+                    #Determinar direccion
+                    if direccion == ">":
+                        nueva_columna += 1
+
+                    elif direccion == "<":
+                        nueva_columna -= 1
+
+                    elif direccion == "^":
+                        nueva_fila -= 1
+
+                    elif direccion == "v":
+                        nueva_fila += 1
+
+                    destino = matriz[nueva_fila][nueva_columna]
+
+                    #Verificar si el guardia captura al jugador
+                    if matriz[nueva_fila][nueva_columna] == "J":
+                        messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                        return
+
+                    #Validar obstaculos
+                    if destino in "#ASABCDEFGHIT><^vO":
+
+                        #Cambiar la direccion y quedarse en la misma posicion
+                        if direccion == ">":
+                            matriz[i][j] = "<"
+
+                        elif direccion == "<":
+                            matriz[i][j] = ">"
+
+                        elif direccion == "^":
+                            matriz[i][j] = "v"
+
+                        elif direccion == "v":
+                            matriz[i][j] = "^"
+
+                        interfaz.actualizar_apariencia( interfaz.etiquetas[i][j],matriz[i][j])
+
+                    else:
+
+                        #Mover el guardia
+                        matriz[i][j] = "."
+                        matriz[nueva_fila][nueva_columna] = direccion
+
+                        #Actualizar la apariencia
+                        interfaz.actualizar_apariencia( interfaz.etiquetas[i][j], ".")
+                        interfaz.actualizar_apariencia( interfaz.etiquetas[nueva_fila][nueva_columna], direccion)
+            j += 1
+        i += 1       
 
 
 
 
+class Vigilante(Ladron):
+    #Nombre: mover
+    #E: matriz, posicion del jugador 
+    #S: mueve al vigilante si detecta al jugador
+    #R: la matriz debe estar creada
+    def mover(self, matriz, jugador, interfaz):
 
+        i = 0
+        while i < len(matriz):
+            j = 0
+
+            while j < len(matriz[i]):
+
+                if matriz[i][j] == "O":
+
+                    fila_jugador = jugador[0]
+                    columna_jugador = jugador[1]
+
+                    nueva_fila = i
+                    nueva_columna = j
+
+                    #Detectar jugador en la misma fila
+                    if i == fila_jugador:
+
+                        if j < columna_jugador:
+                            paso = 1
+                        else:
+                            paso = -1
+
+                        k = j + paso
+
+                        while k != columna_jugador and matriz[i][k] not in "#ASABCDEFGHIT><^vO":
+                            k += paso
+
+                        if k == columna_jugador:
+                            nueva_columna += paso
+
+                    #Detectar jugador en la misma columna
+                    elif j == columna_jugador:
+
+                        if i < fila_jugador:
+                            paso = 1
+                        else:
+                            paso = -1
+
+                        k = i + paso
+
+                        while k != fila_jugador and matriz[k][j] not in "#ASABCDEFGHIT><^vO":
+                            k += paso
+
+                        if k == fila_jugador:
+                            nueva_fila += paso
+
+                    #Mover vigilante
+                    if nueva_fila != i or nueva_columna != j:
+
+                        if matriz[nueva_fila][nueva_columna] == "J":
+                            messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                            return
+                        matriz[i][j] = "."
+                        matriz[nueva_fila][nueva_columna] = "O"
+
+                        interfaz.actualizar_apariencia(interfaz.etiquetas[i][j], ".")
+                        interfaz.actualizar_apariencia(interfaz.etiquetas[nueva_fila][nueva_columna], "O")
+
+                        return
+                j += 1
+
+            i += 1
+
+
+class Errante(Ladron):
+    #Nombre: mover
+    #E: matriz, jugador e interfaz
+    #S: mueve al errante una casilla en una dirección aleatoria
+    #R: la matriz debe estar creada
+    def mover(self, matriz, jugador, interfaz):
+
+        i = 0
+        while i < len(matriz):
+
+            j = 0
+            while j < len(matriz[i]):
+                if matriz[i][j] == "X":
+
+                    fila_jugador = jugador[0]
+                    colum_jugador = jugador[1]
+
+                    k = 0
+                    while k < 9:
+
+                        # Se vuelve a la posición original antes de cada intento
+                        nueva_fila = i
+                        nueva_colum = j
+
+                        numero = random.randint(0, 3)
+
+                        if numero == 0:
+                            nueva_fila -= 1
+
+                        elif numero == 1:
+                            nueva_fila += 1
+
+                        elif numero == 2:
+                            nueva_colum -= 1
+
+                        elif numero == 3:
+                            nueva_colum += 1
+
+                        # Si la casilla está bloqueada, intenta otra dirección
+                        if matriz[nueva_fila][nueva_colum] in "#ASABCDEFGHIT><^vO":
+                            k += 1
+
+                        else:
+                            # Si llega aquí, la casilla está disponible
+                            if matriz[nueva_fila][nueva_colum] == "J":
+                                messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                                return
+
+                            matriz[i][j] = "."
+                            matriz[nueva_fila][nueva_colum] = "X"
+
+                            interfaz.actualizar_apariencia(interfaz.etiquetas[i][j], ".")
+                            interfaz.actualizar_apariencia(interfaz.etiquetas[nueva_fila][nueva_colum], "X")
+
+                            k = 9
+
+                j += 1
+            i += 1
+                            
+                        
+                    
+                    
 
 
 
