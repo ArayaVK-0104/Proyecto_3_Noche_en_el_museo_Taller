@@ -402,7 +402,29 @@ class Partida:
         self.laberinto = laberinto
         self.jugador = jugador
         self.interfaz = interfaz
+        self.elementos= []   
+        self.cargar_elementos()
         self.terminada = False
+
+    #E: Recorre la matriz buscado los diferentes elementos de la matriz
+    #S: Según se el elemento, lo agregamos con sus carácteristicas a la lista de elementos
+    #R: -------------------
+    def cargar_elementos(self):
+        for i in range(len(self.laberinto.matriz)):
+            for j in range(len(self.laberinto.matriz[i])):
+                casilla= self.laberinto.obtener_casilla(i, j)
+                if casilla == "*":
+                    pieza= Pieza([i, j])
+                    self.elementos= self.elementos + [pieza]
+                elif casilla in "12346789":
+                    llave = Llave([i, j], casilla)
+                    self.elementos= self.elementos + [llave]
+                elif casilla == "T":
+                    reloj= Reloj([i, j])
+                    self.elementos= self.elementos + [reloj]
+                elif casilla == "E":
+                    escudo= Escudo([i, j])
+                    self.elementos= self.elementos + [escudo]
 
     #Nombre: mover_jugador
     #E: El movimiento en filas y el movimiento en columnas
@@ -472,18 +494,15 @@ class Partida:
         columna_anterior = self.jugador.posicion[1]
 
         #Recoge el objeto de la casilla destino
-        if casilla == "*":
-            self.jugador.recolectar_pieza()
-            self.interfaz.etiqueta_objetos.config(text="Piezas restantes: " + str(self.laberinto.total_piezas - self.jugador.piezas_recolectadas))
+        elementos_restantes= []
+        for elemento in self.elementos:
+            if elemento.posicion == [fila, columna]:
+                elemento.recoger_elemento(self.jugador)
+            else:
+                elementos_restantes = elementos_restantes + [elemento]
+        self.elementos= elementos_restantes
+        self.interfaz.etiqueta_objetos.config(text="Piezas restantes: " + str(self.laberinto.total_piezas - self.jugador.piezas_recolectadas))
 
-        elif casilla in "12346789":
-            self.jugador.recoger_llave(casilla)
-
-        elif casilla == "T":
-            self.jugador.recuperar_movimientos()
-
-        elif casilla == "E":
-            self.jugador.recoger_escudos()
 
         #Actualiza la matriz
         self.laberinto.matriz[fila_anterior][columna_anterior] = "."
