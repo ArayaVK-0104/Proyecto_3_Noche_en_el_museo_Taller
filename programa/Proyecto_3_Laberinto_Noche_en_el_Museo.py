@@ -318,6 +318,64 @@ class Persistencia:
                 archivo.write(registro)
 
 
+#CLASE ELEMENTO: Guarda la posición de un elemento y ejecuta su acción (indicar qué le ocurre al jugador cuando lo recoge).
+class Elemento:
+    #Método Constructor 
+    #E: Recibe la posición del elemento en partida
+    #S: La guarda para usarse a la hora de llamar a los elementos
+    #R: ------------------
+    def __init__(self, posicion):
+        self.posicion= posicion 
+
+    #E: El jugador pasa sobre el elemento en partida
+    #S: Según sea el elemento, decidira que acción se realiza 
+    #R: -------------------
+    def recoger_elemento(self, jugador):
+        #Si la sub-clase no sobrescribe este método para su propio uso, da error
+        raise NotImplementedError
+
+#SUB-CLASE PIEZA: Hija de la clase Elementos, se encargara de como se comportan las piezas.
+class Pieza(Elemento):
+
+    #E: El jugador pasa por encima de una pieza
+    #S: Llama al método de la clase jugador para recolectar piezas
+    #R: -----------------------
+    def recoger_elemento(self, jugador):
+        jugador.recolectar_pieza()
+
+#SUB-CLASE LLAVE: Hija de clase Elementos, se encargara de su posición y número 
+class Llave(Elemento):
+
+    #E: Reicbe la posición de la llave y que número tiene.
+    #S: Hereda la posición de elementos, su número es de ella misma, pues hay diferentes llaves
+    #R: ----------------------
+    def __init__(self, posicion, numero):
+        super().__init__(posicion)
+        self.numero= numero
+
+    #E: El jugador pasa sobre una llave en la partida
+    #S: Se le suma esa llave a su inventario
+    #R: ----------------------
+    def recoger_elemento(self, jugador):
+        jugador.recoger_llave(self.numero)
+
+#SUB-CLASE RELOJ: Hija de clase elementos, si se obtiene le suma 10 movimientos a el jugador
+class Reloj(Elemento):
+
+    #E: El jugador pasa sobre un reloj en la partida
+    #S: Se le suman 10 movimientos a los movimientos restante del jugador
+    #R: ----------------------
+    def recoger_elemento(self, jugador):
+        jugador.recuperar_movimientos()
+
+#SUB-CLASE ESCUDO: Hija de la clase elementos, si atrapan al jugador y tiene un escudo, lo devuelve al inicio en vez de perder.
+class Escudo(Elemento):
+
+    #E: El jugador pasa sobre un escudo en la partida
+    #S: Se le suma 1 escudo al jugador
+    #R: ----------------------
+    def recoger_elemento(self, jugador):
+        jugador.recoger_escudos()
 
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
 #Said Bolívar Díaz
