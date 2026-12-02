@@ -512,6 +512,30 @@ class Partida:
         Errante().mover( self.laberinto.matriz, self.jugador.posicion, self.interfaz)
 
 
+    #Nombre: manejar_captura
+    #E: No recibe parámetros
+    #S: Usa un escudo y devuelve al jugador al inicio, o termina la partida
+    #R: El jugador debe tener una posición inicial
+    def manejar_captura(self):
+        
+        fila_actual = self.jugador.posicion[0]
+        columna_actual = self.jugador.posicion[1]
+
+        if self.jugador.usar_escudo():
+
+            fila_inicio = self.jugador.posicion_inicial[0]
+            columna_inicio = self.jugador.posicion_inicial[1]
+
+            self.laberinto.matriz[fila_actual][columna_actual] = "."
+            self.laberinto.matriz[fila_inicio][columna_inicio] = "J"
+
+            self.interfaz.actualizar_apariencia( self.interfaz.etiquetas[fila_actual][columna_actual], ".")
+            self.interfaz.actualizar_apariencia( self.interfaz.etiquetas[fila_inicio][columna_inicio], "J")
+        else:
+            self.terminada = True
+            messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+
+
 #clase donde se realiza el funcionamiento de las clases 
 class Interfaz:
     #Nombre : __init__
@@ -562,7 +586,7 @@ class Interfaz:
         boton_S_nivel = tk.Button(self.ventana, text="Seleccionar Nivel", width=22, command=lambda: self.ventana_niveles())
         boton_S_nivel.pack(pady=20)
 
-        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22, command=lambda: self.ventana_niveles())
+        boton_M_Marcas = tk.Button(self.ventana, text="Mejores Marcas", width=22)
         boton_M_Marcas.pack(pady=10)
 
         boton_salir = tk.Button(self.ventana, text="Salir del Juego", width=14, command=lambda: self.destruir_ventana())
@@ -620,7 +644,7 @@ class Interfaz:
         fila1 = tk.Frame(self.ventana)
         fila1.pack(pady=10)
 
-        boton_reinicio = tk.Button(fila1, text="Reiniciar partida", width=14)
+        boton_reinicio = tk.Button(fila1, text="Reiniciar partida", width=14, command=lambda: self.boton.jugar())
         boton_reinicio.pack(side = "left", padx=10)
         
         boton_guardar = tk.Button(fila1, text="Guardar progreso", width=14)
@@ -840,7 +864,7 @@ class Patrullero(Ladron):
 
                     #Verificar si el guardia captura al jugador
                     if matriz[nueva_fila][nueva_columna] == "J":
-                        messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                        interfaz.partida.manejar_captura()
                         return
 
                     #Validar obstaculos
@@ -860,8 +884,7 @@ class Patrullero(Ladron):
                             matriz[i][j] = "^"
 
                         interfaz.actualizar_apariencia( interfaz.etiquetas[i][j],matriz[i][j])
-                        return
-
+                        
                     else:
 
                         #Mover el guardia
@@ -871,7 +894,7 @@ class Patrullero(Ladron):
                         #Actualizar la apariencia
                         interfaz.actualizar_apariencia( interfaz.etiquetas[i][j], ".")
                         interfaz.actualizar_apariencia( interfaz.etiquetas[nueva_fila][nueva_columna], direccion)
-                        return
+        
                 j += 1
             
             i += 1       
@@ -936,8 +959,9 @@ class Vigilante(Ladron):
                     if nueva_fila != i or nueva_columna != j:
 
                         if matriz[nueva_fila][nueva_columna] == "J":
-                            messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                            interfaz.partida.manejar_captura()
                             return
+                        
                         matriz[i][j] = "."
                         matriz[nueva_fila][nueva_columna] = "O"
 
@@ -995,7 +1019,7 @@ class Errante(Ladron):
                         else:
                             # Si llega aquí, la casilla está disponible
                             if matriz[nueva_fila][nueva_colum] == "J":
-                                messagebox.showinfo("Derrota", "¡Has sido atrapado!")
+                                interfaz.partida.manejar_captura()
                                 return
 
                             matriz[i][j] = "."
