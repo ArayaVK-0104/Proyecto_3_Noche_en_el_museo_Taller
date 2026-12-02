@@ -377,9 +377,139 @@ class Escudo(Elemento):
     def recoger_elemento(self, jugador):
         jugador.recoger_escudos()
 
+
+
+
+
+
+
+
+
+
+
 #PROYECTO PROGRAMADO #3 - NOCHE EN EL MUSEO
 #Said Bolívar Díaz
 # ---------------------
+
+#CLASE PARTIDA: Controla el funcionamiento de una partida.
+class Partida:
+
+    #Nombre: __init__
+    #E: Recibe el laberinto, el jugador y la interfaz
+    #S: Guarda los objetos necesarios para controlar la partida
+    #R: El laberinto y el jugador deben existir
+    def __init__(self, laberinto, jugador, interfaz):
+        self.laberinto = laberinto
+        self.jugador = jugador
+        self.interfaz = interfaz
+        self.terminada = False
+
+    #Nombre: mover_jugador
+    #E: El movimiento en filas y el movimiento en columnas
+    #S: Mueve al jugador si la casilla destino es válida
+    #R: No permite salir del laberinto, atravesar paredes ni puertas sin llave
+    def mover_jugador(self, movimiento_fila, movimiento_columna):
+
+        #Si la partida ya terminó, no permite seguir moviéndose
+        if self.terminada:
+            return
+        
+        #Si no quedan movimientos, no se puede mover
+        if self.jugador.movimientos_restantes <= 0:
+            return
+
+        #Calcula la nueva posición del jugador
+        fila = self.jugador.posicion[0] + movimiento_fila
+        columna = self.jugador.posicion[1] + movimiento_columna
+
+        #Obtiene el contenido de la casilla destino
+        casilla = self.laberinto.obtener_casilla(fila, columna)
+
+        #Comprueba que la casilla esté dentro de la matriz
+        if casilla == None:
+            return
+
+        #Comprueba que la casilla no sea una pared
+        if casilla == "#":
+            return
+
+        #Comprueba si la casilla es la salida
+        if casilla == "S":
+            if self.jugador.piezas_recolectadas < self.laberinto.total_piezas:
+                return
+
+        #Comprueba si la casilla es una puerta
+        if casilla in "ABCDFGHI":
+
+            #Relaciona cada puerta con su llave
+            if casilla == "A":
+                llave = "1"
+            elif casilla == "B":
+                llave = "2"
+            elif casilla == "C":
+                llave = "3"
+            elif casilla == "D":
+                llave = "4"
+            elif casilla == "F":
+                llave = "6"
+            elif casilla == "G":
+                llave = "7"
+            elif casilla == "H":
+                llave = "8"
+            elif casilla == "I":
+                llave = "9"
+
+            #Si no tiene la llave, no puede abrir la puerta
+            if self.jugador.utilizar_llave(llave) == False:
+                return
+
+            #La puerta queda abierta
+            self.laberinto.matriz[fila][columna] = "."
+            casilla = "."
+
+        #Guarda la posición anterior del jugador
+        fila_anterior = self.jugador.posicion[0]
+        columna_anterior = self.jugador.posicion[1]
+
+        #Recoge el objeto de la casilla destino
+        if casilla == "*":
+            self.jugador.recolectar_pieza()
+            self.interfaz.etiqueta_objetos.config(text="Piezas restantes: " + str(self.laberinto.total_piezas - self.jugador.piezas_recolectadas))
+
+        elif casilla in "12346789":
+            self.jugador.recoger_llave(casilla)
+
+        elif casilla == "T":
+            self.jugador.recuperar_movimientos()
+
+        elif casilla == "E":
+            self.jugador.recoger_escudos()
+
+        #Actualiza la matriz
+        self.laberinto.matriz[fila_anterior][columna_anterior] = "."
+        self.laberinto.matriz[fila][columna] = "J"
+
+        #Actualiza la posición del jugador
+        self.jugador.movimiento_jugador([fila, columna])
+
+        #Descuenta un movimiento
+        self.jugador.descontar_movimientos()
+        self.interfaz.etiqueta_movimientos.config( text="Movimientos restantes: " + str(self.jugador.movimientos_restantes))
+
+        #Actualiza la apariencia de las casillas en la ventana
+        self.interfaz.actualizar_apariencia( self.interfaz.etiquetas[fila_anterior][columna_anterior], ".")
+
+        self.interfaz.actualizar_apariencia( self.interfaz.etiquetas[fila][columna], "J")
+
+        #Comprueba si el jugador llegó a la salida
+        if casilla == "S":
+            self.terminada = True
+            messagebox.showinfo("Victoria", "¡Has completado el nivel!")
+
+        #Mover los enemigos
+        Patrullero().mover( self.laberinto.matriz, self.jugador.posicion, self.interfaz)
+        Vigilante().mover( self.laberinto.matriz, self.jugador.posicion, self.interfaz)
+        Errante().mover( self.laberinto.matriz, self.jugador.posicion, self.interfaz)
 
 
 #clase donde se realiza el funcionamiento de las clases 
@@ -391,12 +521,16 @@ class Interfaz:
     def __init__(self):
 
         self.boton = Boton(self)
+        self.partida = None
+        self.jugador = None
+        self.partida = None
         self.etiquetas = []
         self.llaves_jugador = ""
         self.matriz = []
         self.posicion_jugador = []
         self.casilla = []
         self.caracter = ""
+        
 
         #ventana
         self.ventana = tk.Tk()
@@ -499,13 +633,13 @@ class Interfaz:
         fila2= tk.Frame(self.ventana)
         fila2.pack(pady=10)
 
-        etiqueta_movimientos = tk.Label(fila2, text="Movimientos restantes:"+ str(self.laberinto.limite_movimientos))
-        etiqueta_movimientos.pack(side="left", padx=10)
+        self.etiqueta_movimientos = tk.Label(fila2, text="Movimientos restantes:"+ str(self.laberinto.limite_movimientos))
+        self.etiqueta_movimientos.pack(side="left", padx=10)
 
-        etiqueta_objetos = tk.Label(fila2, text="Objetos restantes: " + str(objetos_restantes))
-        etiqueta_objetos.pack(side = "left", padx=10)
+        self.etiqueta_objetos = tk.Label(fila2, text="Piezas restantes: " + str(self.laberinto.total_piezas))
+        self.etiqueta_objetos.pack(side = "left", padx=10)
 
-        etiqueta_nombre = tk.Label(fila2, text="Jugador: " + nombre_jugador)
+        etiqueta_nombre = tk.Label(fila2, text="Jugador: " + self.nom_jugador)
         etiqueta_nombre.pack(side = "left", padx=10)   
         
 
@@ -542,6 +676,25 @@ class Interfaz:
 
             i += 1
 
+        #Crear el objeto jugador con su posición inicial
+        self.jugador = Jugador(self.posicion_jugador, self.laberinto.limite_movimientos)
+
+        #Crear el objeto que controlará la partida
+        self.partida = Partida(self.laberinto, self.jugador, self)
+
+        #Conectar las teclas con el movimiento del jugador
+        self.ventana.bind("<w>", lambda evento: self.partida.mover_jugador(-1, 0))
+        self.ventana.bind("<Up>", lambda evento: self.partida.mover_jugador(-1, 0))
+
+        self.ventana.bind("<s>", lambda evento: self.partida.mover_jugador(1, 0))
+        self.ventana.bind("<Down>", lambda evento: self.partida.mover_jugador(1, 0))
+
+        self.ventana.bind("<a>", lambda evento: self.partida.mover_jugador(0, -1))
+        self.ventana.bind("<Left>", lambda evento: self.partida.mover_jugador(0, -1))
+
+        self.ventana.bind("<d>", lambda evento: self.partida.mover_jugador(0, 1))
+        self.ventana.bind("<Right>", lambda evento: self.partida.mover_jugador(0, 1))
+
 
     #Nombre : actualizar_apariencia
     #E: recibe una etiqueta y el caracter de la matriz
@@ -559,7 +712,7 @@ class Interfaz:
             casilla.config(text="J", bg="white", fg="green")
 
         elif caracter == "*":
-            casilla.config(text="●", bg="white", fg="orange")
+            casilla.config(text="🏆", bg="white", fg="orange")
 
         elif caracter == "T":
             casilla.config(text="⏰", bg="white", fg="blue")
@@ -624,13 +777,15 @@ class Boton:
     def jugar(self):
         if self.laberinto_seleccionado == None:
             messagebox.showerror("Error", "Seleccione un nivel primero, por favor.")
+            return
+            
+        resultado = self.laberinto_seleccionado.cargar_nivel()
 
-        if self.laberinto_seleccionado.cargar_nivel():
+        if resultado == True:
             self.interfaz.laberinto = self.laberinto_seleccionado
             self.interfaz.ventana_juego()
-
         else:
-            messagebox.showerror("Error", "Error: El nivel no es valido")
+            messagebox.showerror("Error", resultado)
 
         
 
@@ -664,6 +819,7 @@ class Patrullero(Ladron):
 
                 if matriz[i][j] in "<^>v":
 
+                    direccion = matriz[i][j]
                     nueva_fila = i
                     nueva_columna = j
 
@@ -688,7 +844,7 @@ class Patrullero(Ladron):
                         return
 
                     #Validar obstaculos
-                    if destino in "#ASABCDEFGHIT><^vO":
+                    if destino != "." and destino != "J":
 
                         #Cambiar la direccion y quedarse en la misma posicion
                         if direccion == ">":
@@ -704,6 +860,7 @@ class Patrullero(Ladron):
                             matriz[i][j] = "^"
 
                         interfaz.actualizar_apariencia( interfaz.etiquetas[i][j],matriz[i][j])
+                        return
 
                     else:
 
@@ -714,8 +871,10 @@ class Patrullero(Ladron):
                         #Actualizar la apariencia
                         interfaz.actualizar_apariencia( interfaz.etiquetas[i][j], ".")
                         interfaz.actualizar_apariencia( interfaz.etiquetas[nueva_fila][nueva_columna], direccion)
-            j += 1
-        i += 1       
+                        return
+                j += 1
+            
+            i += 1       
 
 
 
@@ -851,9 +1010,6 @@ class Errante(Ladron):
             i += 1
                             
                         
-                    
-                    
-
 
 
         
